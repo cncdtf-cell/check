@@ -1221,22 +1221,20 @@
         .hidden-col {
             display: none !important;
         }
-        /* 🆕 [কলাম-প্রস্থ + অটো wrap] প্রস্থ সেট থাকা টেবিল = table-layout:fixed (প্রতিটা কলাম হুবহু সেট করা প্রস্থে)।
-           কলামের চেয়ে লেখা বড় হলে ডিফল্টে অটো wrap হয় (মোবাইলের জন্য সেরা); এডমিনের "↩ Wrap" বাটনে বন্ধ করলে
-           এক লাইনে থেকে "…" দিয়ে কাটা দেখায়। প্রিন্ট/এক্সপোর্টে আগের (auto) লেআউটই থাকে। */
+        /* কলাম-প্রস্থ সেট থাকা টেবিলে Wrap নিয়ন্ত্রণটি প্রতি-টেবিলের data-mf-tbl-wrap দিয়ে চলে। */
         table.cols-fixed {
             table-layout: fixed;
             max-width: none;
         }
-        html:not(.tbl-nowrap) table.cols-fixed thead th,
-        html:not(.tbl-nowrap) table.cols-fixed tbody td {
+        table.cols-fixed:not([data-mf-tbl-wrap="off"]) thead th,
+        table.cols-fixed:not([data-mf-tbl-wrap="off"]) tbody td {
             white-space: normal;
             overflow-wrap: anywhere;
             word-break: break-word;
             overflow: hidden;
         }
-        html.tbl-nowrap table.cols-fixed thead th,
-        html.tbl-nowrap table.cols-fixed tbody td {
+        table.cols-fixed[data-mf-tbl-wrap="off"] thead th,
+        table.cols-fixed[data-mf-tbl-wrap="off"] tbody td {
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -3008,6 +3006,7 @@
             color: rgba(251, 246, 232, .5); border-top: 1px solid rgba(255, 255, 255, .08);
         }
         .mobile-sidebar.pm .pm-foot-text { white-space: pre-line; overflow-wrap: anywhere; word-break: break-word; }
+        .mobile-sidebar.pm .pm-foot-text a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
         .mobile-sidebar.pm .pm-foot-ver { margin-top: 3px; color: var(--gold-300); opacity: .85; overflow-wrap: anywhere; }
         .mobile-sidebar.pm .sidebar-item:focus-visible,
         .mobile-sidebar.pm .pm-tool:focus-visible,
@@ -3616,18 +3615,25 @@
                 table-layout: auto;
                 font-size: 10.5px;
             }
-            /* 🆕 Wrap Text বন্ধ — প্রতিটি সেল এক লাইনে সুন্দর ও প্রফেশনালভাবে দেখাবে */
+            /* Wrap long headers to keep every selected column label visible. */
             thead th {
                 font-size: 10.5px;
                 padding: 5px 7px;
-                white-space: nowrap;
+                white-space: normal !important;
+                overflow: visible !important;
+                overflow-wrap: anywhere;
+                word-break: break-word;
+                text-overflow: clip;
+                max-width: none !important;
             }
             tbody td {
                 padding: 4px 7px;
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
-                max-width: 220px;
+                white-space: normal !important;
+                overflow: visible !important;
+                overflow-wrap: anywhere;
+                word-break: break-word;
+                text-overflow: clip;
+                max-width: none !important;
             }
             thead {
                 display: table-header-group;
@@ -3695,14 +3701,31 @@
             left: -99999px;
             top: 0;
             width: 1040px;
+            --ink: #16241d;
+            --ink-soft: #3c4f45;
+            --paper: #f6f3ea;
+            --paper-raised: #ffffff;
+            --emerald-900: #0c2c22;
+            --emerald-800: #123c3d;
+            --emerald-700: #17513c;
+            --emerald-600: #1f6b4d;
+            --emerald-500: #2c8562;
+            --gold-600: #b6862c;
+            --gold-500: #cc9c3c;
+            --gold-300: #e8c877;
+            --gold-100: #f7ecd0;
+            --maroon-600: #8a3b2f;
+            --maroon-100: #f5e2dd;
+            --line: #e1dac6;
             background: var(--paper);
             padding: 30px 34px 44px;
-            font-family: var(--font-body);
+            font-family: "Baloo Da 2", "Hind Siliguri", "Noto Serif Bengali", sans-serif;
             color: var(--ink);
             line-height: 1.6;
         }
         #export-capture * {
             box-sizing: border-box;
+            font-family: inherit !important;
         }
         /* ডিভাইস নির্বিশেষে (মোবাইল/ডেস্কটপ) একই ফন্ট সাইজ ও লেআউট নিশ্চিত করা */
         #export-capture .section-title {
@@ -3729,10 +3752,29 @@
         #export-capture thead th,
         #export-capture tbody td {
             padding: 10px 12px !important;
-            white-space: nowrap !important;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 260px;
+            white-space: normal !important;
+            overflow: visible !important;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            text-overflow: clip;
+            max-width: none !important;
+        }
+        #export-capture .mf-frz,
+        #export-capture .mf-s1,
+        #export-capture thead th,
+        #export-capture tbody td,
+        #single-print-area .mf-frz,
+        #single-print-area .mf-s1 {
+            position: static !important;
+            left: auto !important;
+            right: auto !important;
+            top: auto !important;
+            z-index: auto !important;
+            box-shadow: none !important;
+        }
+        #export-capture thead th {
+            background: var(--emerald-800, #123c3d) !important;
+            color: #ffffff !important;
         }
         /* 🆕 জেপিজি এক্সপোর্টে সারির ফেড-ইন এনিমেশন বন্ধ — ক্যাপচারের সময় যেন সব সারি সম্পূর্ণ দৃশ্যমান থাকে */
         #export-capture tbody tr {
@@ -3755,7 +3797,11 @@
         #export-capture .dragres-wrap[data-dragres-id="fab-home"],
         #export-capture .swipe-indicator,
         #export-capture .mobile-nav-toggle,
-        #export-capture .mobile-tab-counter {
+        #export-capture .mobile-tab-counter,
+        #export-capture .th-resize-handle,
+        #export-capture .tbl-tools,
+        #export-capture .mf-pg-bar,
+        #export-capture .act-col {
             display: none !important;
         }
         /* নোটিশ/চ্যাটের সংক্ষেপিত অংশ পুরোপুরি খুলে দেখানো */
@@ -3924,24 +3970,41 @@
             box-shadow: 0 24px 70px rgba(0,0,0,.4);
         }
         .auth-gate-logo {
-            width: 62px; height: 62px; border-radius: 50%;
+            width: 110px; height: 110px; min-height: 110px; border-radius: 50%;
             background: var(--gold-100); color: var(--emerald-800);
             display: flex; align-items: center; justify-content: center;
             font-size: 30px; margin: 0 auto 14px;
             box-shadow: 0 4px 14px rgba(0,0,0,.15);
+        }
+        #auth-gate .auth-gate-box:not(#gate-status-box) .auth-gate-logo {
+            width: 80px; height: 80px; min-height: 80px;
         }
         .auth-gate-box h2 {
             font-family: var(--font-display);
             color: var(--emerald-900); font-size: 18px; margin: 0 0 4px;
             line-height: 1.4;
         }
-        .auth-gate-sub { color: #888; font-size: 13px; margin: 0 0 22px; }
+        .auth-gate-sub { color: #66756f; font-size: 12px; font-weight: 400; line-height: 1.5; margin: 0 0 22px; }
         .auth-gate-box .field { text-align: left; margin-bottom: 14px; }
         .auth-gate-box .field label { display:block; font-size:12.5px; font-weight:600; color:var(--emerald-800); margin-bottom:5px; }
         .auth-gate-box .field input {
             width: 100%; padding: 11px 13px; border-radius: 10px;
             border: 1px solid var(--line); font-size: 14px; font-family: var(--font-body);
         }
+        #gate-password::-ms-reveal,
+        #gate-password::-ms-clear { display: none; }
+        .auth-gate-password-wrap { position: relative; }
+        .auth-gate-box .auth-gate-password-wrap input { padding-right: 88px; }
+        .auth-gate-password-toggle {
+            position: absolute; top: 50%; right: 8px; transform: translateY(-50%);
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 38px; min-width: 38px; min-height: 36px; padding: 0; border: 0; border-radius: 8px;
+            background: transparent; color: var(--emerald-800); font: inherit;
+            cursor: pointer;
+        }
+        .auth-gate-password-toggle svg { display: block; width: 19px; height: 19px; }
+        .auth-gate-password-toggle:hover { background: rgba(28, 74, 65, .08); }
+        body.dark-mode .auth-gate-password-toggle { color: var(--gold-100); }
         .auth-gate-box .field input:focus { outline: none; border-color: var(--emerald-600); }
         .auth-gate-error { color: var(--maroon-600); font-size: 12.5px; margin-top: 12px; min-height: 16px; font-weight:600; }
         @media (max-width:480px) {
@@ -4703,6 +4766,9 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
 .mf-erp-cfgrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--line, #e1dac6); }
 .mf-erp-cfgrow label { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
 .mf-erp-cfgrow input[type=checkbox] { width: 20px; height: 20px; flex: none; }
+.mf-erp-kpi-cfg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; padding: 8px 0 10px 28px; border-bottom: 1px solid var(--line, #e1dac6); }
+.mf-erp-kpi-cfg label { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 13px; }
+.mf-erp-kpi-cfg input[type=checkbox] { width: 18px; height: 18px; flex: none; }
 @media print { .mf-erp-cfg, #mf-erp-cfg { display: none !important; } }
 </style>
 <script id="mf-datefmt">
@@ -4882,7 +4948,10 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
         </div>
         <div class="field">
           <label>পাসওয়ার্ড</label>
-          <input type="password" id="gate-password" placeholder="••••••••" autocomplete="current-password">
+          <div class="auth-gate-password-wrap">
+            <input type="password" id="gate-password" placeholder="••••••••" autocomplete="current-password">
+            <button type="button" class="auth-gate-password-toggle" id="gate-password-toggle" aria-controls="gate-password" aria-pressed="false" aria-label="পাসওয়ার্ড দেখান" title="পাসওয়ার্ড দেখান"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
         </div>
         <button class="btn btn-primary" id="gate-login-btn" style="width:100%;justify-content:center;">🔑 লগইন করুন</button>
         <div id="gate-error" class="auth-gate-error"></div>
@@ -5505,7 +5574,7 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
         };
 
         // ======================================================================
-        // 🆕 User Layout-এর ২১টা এলিমেন্ট: ৮টা হেডার বাটন + fab-home + ১০টা সাইডবার ট্যাব + home + logout
+        // 🆕 User Layout-এর ২২টি draggable element ID।
         // ======================================================================
         const DRAGRES_IDS = [
             'manual-sync', 'dark-mode', 'chat', 'jpg', 'print', 'login', 'notify', 'desktop-mode',
@@ -5542,6 +5611,31 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
 
         const escapeHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;',
             "'": '&#39;' }[c]));
+        const footerHtml = (text) => {
+            const value = String(text || '');
+            const pattern = /(https?:\/\/[^\s<]+|www\.[^\s<]+|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|(?:\+?[\d০-৯][\d০-৯().-]*[\d০-৯]))/gi;
+            let html = '';
+            let lastIndex = 0;
+            value.replace(pattern, (match, _token, offset) => {
+                html += escapeHtml(value.slice(lastIndex, offset));
+                let label = match, trailing = '';
+                while (/[.,;:!?)}\]]$/.test(label)) {
+                    trailing = label.slice(-1) + trailing;
+                    label = label.slice(0, -1);
+                }
+                let href = '';
+                if (/^(?:https?:\/\/|www\.)/i.test(label)) href = /^www\./i.test(label) ? `https://${label}` : label;
+                else if (/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(label)) href = `mailto:${label}`;
+                else {
+                    const phone = String(label).replace(/[০-৯]/g, d => String('০১২৩৪৫৬৭৮৯'.indexOf(d))).replace(/[^\d+]/g, '');
+                    if (phone.replace(/\D/g, '').length >= 7) href = `tel:${phone}`;
+                }
+                html += href ? `<a href="${escapeHtml(href)}" ${/^https?:/i.test(href) ? 'target="_blank" rel="noopener noreferrer"' : ''}>${escapeHtml(label)}</a>${escapeHtml(trailing)}` : escapeHtml(match);
+                lastIndex = offset + match.length;
+                return match;
+            });
+            return html + escapeHtml(value.slice(lastIndex));
+        };
 
         // 🆕 গুগল ড্রাইভ শেয়ার-লিংক (view/open/uc) কে সরাসরি প্রদর্শনযোগ্য ইমেজ URL-এ রূপান্তর করা —
         // যাতে "ছবি প্রিভিউ হয় না" সমস্যা না হয়। ড্রাইভ ছাড়া অন্য যেকোনো URL অপরিবর্তিত থাকে।
@@ -5566,6 +5660,7 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
             const m = /^https:\/\/lh3\.googleusercontent\.com\/d\/([\w-]+)=w\d+/.exec(im.src || '');
             if (!m) return;
             im.dataset.mfFb = '1';
+            im.dataset.mfFbPending = '1';
             im.src = 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1000';
         }, true);
 
@@ -5629,16 +5724,19 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
         const MAX_UPLOAD_BYTES = 1.5 * 1024 * 1024;      // ১.৫ MB — চূড়ান্ত সীমা
         const TARGET_BIG_BYTES = 800 * 1024;             // বড় ছবির লক্ষ্য-আকার (~৮০০ KB)
         const dataUrlBytes = (u) => Math.round((u.length - u.indexOf(',') - 1) * 0.75);
+        const keepsImageTransparency = (file) =>
+            /^(image\/png|image\/svg\+xml|image\/webp|image\/gif)$/i.test(file.type || '') ||
+            /\.(png|svg|webp|gif)$/i.test(file.name || '');
         const decodeImageForCanvas = async (file) => {
             try { if (window.createImageBitmap) { const bm = await createImageBitmap(file, { imageOrientation: 'from-image' }); return { src: bm, w: bm.width, h: bm.height }; } } catch (e) { /* নিচের পুরনো পথে */ }
             const img = await loadImageEl(file);
             return { src: img, w: img.naturalWidth, h: img.naturalHeight };
         };
         const compressImageFile = async (file) => {
-            const _imgExtOk = /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(file.name || '');
+            const _imgExtOk = /\.(jpe?g|png|svg|webp|gif|bmp|heic|heif)$/i.test(file.name || '');
             const _typeIsImage = !!file.type && file.type.indexOf('image/') === 0;
             if (!_typeIsImage && !_imgExtOk) {
-                throw new Error('শুধু ছবি ফাইল নির্বাচন করুন (JPG, PNG, WEBP, HEIC ইত্যাদি)।');
+                throw new Error('শুধু ছবি ফাইল নির্বাচন করুন (JPG, PNG, SVG, WEBP, HEIC ইত্যাদি)।');
             }
             if (ALLOWED_IMAGE_MIME.includes(file.type) && file.size <= MAX_UPLOAD_BYTES) return await fileToDataUrl(file);
             let dec;
@@ -5654,14 +5752,30 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
             if (width > maxDim || height > maxDim) { const sc = maxDim / Math.max(width, height); width = Math.round(width * sc); height = Math.round(height * sc); }
             const canvas = document.createElement('canvas');
             const ctx = canvas.getContext('2d');
-            const draw = () => { canvas.width = width; canvas.height = height; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, width, height); ctx.drawImage(dec.src, 0, 0, width, height); };
+            const preserveAlpha = keepsImageTransparency(file);
+            const draw = () => {
+                canvas.width = width;
+                canvas.height = height;
+                if (!preserveAlpha) { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, width, height); }
+                ctx.drawImage(dec.src, 0, 0, width, height);
+            };
             draw();
-            let quality = 0.85, dataUrl = canvas.toDataURL('image/jpeg', quality), guard = 0;
+            let quality = 0.85, guard = 0;
+            const toDataUrl = () => preserveAlpha ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', quality);
+            let dataUrl = toDataUrl();
             while (dataUrlBytes(dataUrl) > target && guard < 24) {
                 guard++;
-                if (quality > 0.5) quality = Math.round((quality - 0.07) * 100) / 100;
+                if (preserveAlpha) {
+                    const maxDimension = Math.max(width, height);
+                    const nextDimension = Math.max(64, Math.round(maxDimension * 0.85));
+                    if (nextDimension === maxDimension) break;
+                    const scale = nextDimension / maxDimension;
+                    width = Math.max(1, Math.round(width * scale));
+                    height = Math.max(1, Math.round(height * scale));
+                    draw();
+                } else if (quality > 0.5) quality = Math.round((quality - 0.07) * 100) / 100;
                 else { width = Math.max(200, Math.round(width * 0.85)); height = Math.max(200, Math.round(height * 0.85)); draw(); quality = 0.7; }
-                dataUrl = canvas.toDataURL('image/jpeg', quality);
+                dataUrl = toDataUrl();
             }
             try { if (dec.src && dec.src.close) dec.src.close(); } catch (e) { }
             if (!dataUrl || dataUrl.length < 100) throw new Error('ছবি কমপ্রেস করা যায়নি — অন্য ছবি দিয়ে চেষ্টা করুন।');
@@ -5681,17 +5795,30 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
                 height = Math.round(height * scale);
             }
             const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
             const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
+            const preserveAlpha = keepsImageTransparency(file);
+            const draw = () => {
+                canvas.width = width;
+                canvas.height = height;
+                ctx.drawImage(img, 0, 0, width, height);
+            };
+            draw();
             let quality = 0.85;
-            let dataUrl = canvas.toDataURL('image/jpeg', quality);
+            const toDataUrl = () => preserveAlpha ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', quality);
+            let dataUrl = toDataUrl();
             let guard = 0;
-            while (Math.round((dataUrl.length - 30) * 0.75) > maxBytes && guard < 10) {
+            while (dataUrlBytes(dataUrl) > maxBytes && guard < 20) {
                 guard++;
-                quality = Math.max(0.35, quality - 0.1);
-                dataUrl = canvas.toDataURL('image/jpeg', quality);
+                if (preserveAlpha) {
+                    const maxDimension = Math.max(width, height);
+                    const nextDimension = Math.max(64, Math.round(maxDimension * 0.85));
+                    if (nextDimension === maxDimension) break;
+                    const scale = nextDimension / maxDimension;
+                    width = Math.max(1, Math.round(width * scale));
+                    height = Math.max(1, Math.round(height * scale));
+                    draw();
+                } else quality = Math.max(0.35, quality - 0.1);
+                dataUrl = toDataUrl();
             }
             return dataUrl;
         };
@@ -7332,7 +7459,7 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
             try {
                 capture.innerHTML = await buildReceiptHtml(m);
                 await embedAllImagesInElement(capture);
-                const canvas = await html2canvas(capture, { backgroundColor: '#f6f3ea', scale: 2, useCORS: true });
+                const canvas = await html2canvas(capture, { backgroundColor: '#f6f3ea', scale: exportCaptureScale(capture), useCORS: true });
                 return await canvasToPdfBase64(canvas);
             } finally {
                 capture.remove();
@@ -11013,31 +11140,9 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
             });
             return _html2canvasPromise;
         };
-
-        // বর্তমান ট্যাবের যেকোনো টেবিলে "মোবাইল" কলাম থাকলে, তার পাশে একটি সবুজ "কল" বাটন কলাম যোগ করা হয়
-        const injectExportCallButtons = (container) => {
-            container.querySelectorAll('table').forEach(table => {
-                const headRow = table.querySelector('thead tr');
-                if (!headRow) return;
-                const headerCells = Array.from(headRow.children);
-                const mobileIdx = headerCells.findIndex(th => th.textContent.trim() === 'মোবাইল');
-                if (mobileIdx === -1) return;
-                const callTh = document.createElement('th');
-                callTh.textContent = 'কল';
-                callTh.style.textAlign = 'center';
-                callTh.style.width = '76px';
-                headerCells[mobileIdx].insertAdjacentElement('afterend', callTh);
-                table.querySelectorAll('tbody tr').forEach(tr => {
-                    const cells = Array.from(tr.children);
-                    const mobileCell = cells[mobileIdx];
-                    if (!mobileCell) return;
-                    const link = mobileCell.querySelector('a[href^="tel:"]');
-                    const td = document.createElement('td');
-                    td.style.textAlign = 'center';
-                    td.innerHTML = link ? `<span class="export-call-btn">📞 কল</span>` : `<span class="muted">—</span>`;
-                    mobileCell.insertAdjacentElement('afterend', td);
-                });
-            });
+        const exportCaptureScale = (element, preferred = 2) => {
+            const longestSide = Math.max(element.scrollWidth, element.scrollHeight, 1);
+            return Math.min(preferred, 15000 / longestSide);
         };
 
         // ফাইলের নামের জন্য নিরাপদ পাঠ্য তৈরি
@@ -11046,6 +11151,7 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
         // কিন্তু base64 (data:) ছবিতে কোনো CORS বাধা নেই। তাই এক্সপোর্ট/প্রিন্ট/রিসিপ্টে সবসময়
         // আগে logoDataUrl (এডমিন আপলোডের সময় বানানো ছোট base64 ভার্সন, ক্লাউড থেকে সিঙ্ক হয়ে
         // আসে, থাকলে) ব্যবহার হয়, না থাকলে সাধারণ Drive URL-এ ফিরে যায় (পুরনো আচরণ)।
+        const LOCAL_BRAND_LOGO_SRC = './Logo.png';
         const logoMarkHtml = (s) => {
             if (s.logoDataUrl && s.logoDataUrl.trim() !== '') {
                 return `<img src="${escapeHtml(s.logoDataUrl)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
@@ -11068,17 +11174,15 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
             const url = (s.logoUrl || '').trim();
             if (!url) return '';
             if (_autoLogoCache.url === url && _autoLogoCache.dataUrl) return _autoLogoCache.dataUrl;
-            try {
-                const res = await fetch(toDirectImageUrl(url), { mode: 'cors' });
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                const blob = await res.blob();
-                const dataUrl = await makeSmallEmbeddableDataUrl(blob);
-                _autoLogoCache = { url, dataUrl };
-                return dataUrl;
-            } catch (e) {
-                console.error('লোগো স্বয়ংক্রিয়ভাবে ডাউনলোড/এম্বেড করা যায়নি:', e);
-                return '';
+            const direct = toDirectImageUrl(url);
+            let dataUrl = await _tryFetchAsDataUrl(direct);
+            if (!dataUrl) {
+                const bare = direct.replace(/^https?:\/\//, '');
+                dataUrl = await _tryFetchAsDataUrl(`https://images.weserv.nl/?url=${encodeURIComponent(bare)}`);
             }
+            if (dataUrl) { _autoLogoCache = { url, dataUrl }; return dataUrl; }
+            console.error('লোগো স্বয়ংক্রিয়ভাবে ডাউনলোড/এম্বেড করা যায়নি (উভয় পদ্ধতিই ব্যর্থ)');
+            return '';
         };
 
         // এক্সপোর্টে ব্যবহারের জন্য — সব সময় CORS-নিরাপদ base64 ভার্সন চেষ্টা করা হয়
@@ -11093,9 +11197,22 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
             .replace(/\s+/g, '_')
             .replace(/[\\/:*?"<>|]+/g, '_');
 
+        const stripStickyForExport = (container) => {
+            if (!container) return;
+            container.querySelectorAll('.mf-frz, .mf-s1, th, td').forEach(el => {
+                el.classList.remove('mf-frz', 'mf-s1');
+                el.style.position = 'static';
+                el.style.left = '';
+                el.style.right = '';
+                el.style.top = '';
+                el.style.zIndex = '';
+                el.style.boxShadow = 'none';
+            });
+        };
+
         const exportCurrentViewAsImage = async () => {
             const btn = document.getElementById('btn-jpg');
-            const orig = btn?.textContent || '';
+            const orig = btn?.innerHTML || '';
             let capture = null;
             try {
                 if (btn) { btn.disabled = true;
@@ -11146,12 +11263,24 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
                 clonedMain.removeAttribute('id');
                 clonedMain.className = 'export-main';
                 capture.appendChild(clonedMain);
-
-                injectExportCallButtons(capture);
+                stripStickyForExport(capture);
+                if (currentTab === 'members' || currentTab === 'monthly' || currentTab === 'yearly') {
+                    let widest = 1040;
+                    capture.querySelectorAll('table').forEach(t => {
+                        let w = 0;
+                        t.querySelectorAll('thead th').forEach(th => {
+                            if (th.classList.contains('act-col') || th.classList.contains('no-print')) return;
+                            w += (parseFloat(th.style.width) || 120);
+                        });
+                        if (w > widest) widest = w;
+                    });
+                    capture.style.width = `${Math.max(1040, widest + 68)}px`;
+                }
+                await embedAllImagesInElement(capture);
 
                 const canvas = await html2canvas(capture, {
                     backgroundColor: '#f6f3ea',
-                    scale: 2,
+                    scale: exportCaptureScale(capture),
                     useCORS: true,
                 });
 
@@ -11172,7 +11301,7 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
             } finally {
                 if (capture) capture.remove();
                 if (btn) { btn.disabled = false;
-                    btn.textContent = orig; }
+                    btn.innerHTML = orig; }
             }
         };
 
@@ -11212,7 +11341,7 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
                   <div style="white-space:pre-wrap;line-height:1.85;font-size:14px;color:var(--ink,#2c2620);">${escapeHtml(n.content || '')}</div>
                 </div>
               `;
-                const canvas = await html2canvas(capture, { backgroundColor: '#f6f3ea', scale: 2, useCORS: true });
+                const canvas = await html2canvas(capture, { backgroundColor: '#f6f3ea', scale: exportCaptureScale(capture), useCORS: true });
                 const link = document.createElement('a');
                 const dd = String(now.getDate()).padStart(2, '0');
                 const mm = String(now.getMonth() + 1).padStart(2, '0');
@@ -11296,7 +11425,7 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
                   <div style="white-space:pre-wrap;line-height:1.85;font-size:14px;color:var(--ink,#2c2620);">${escapeHtml(n.content || '')}</div>
                 </div>
               `;
-                const canvas = await html2canvas(capture, { backgroundColor: '#f6f3ea', scale: 2, useCORS: true });
+                const canvas = await html2canvas(capture, { backgroundColor: '#f6f3ea', scale: exportCaptureScale(capture), useCORS: true });
                 const link = document.createElement('a');
                 const dd = String(now.getDate()).padStart(2, '0');
                 const mm = String(now.getMonth() + 1).padStart(2, '0');
@@ -13419,12 +13548,20 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
         // এডমিন কার্ড চালু/বন্ধ ও ক্রম ঠিক করেন → app_settings/dashboard_config (সবার জন্য লাইভ; লেখা শুধু এডমিন)।
         // গোপনীয়তা: সদস্যের নাম/কার্যক্রম কেবল এডমিন বা "সদস্যের বিস্তারিত দেখার অনুমতি" থাকলে; নইলে শুধু যোগফল/সংখ্যা।
         // ======================================================================
-        const ERP_DEFAULT = { kpi: { on: true, order: 1 }, trend: { on: true, order: 2 }, dues: { on: true, order: 3 }, recent: { on: true, order: 4 } };
+        const ERP_DEFAULT = {
+            kpi: { on: true, order: 1, items: { income: true, expense: true, balance: true, due: true } },
+            trend: { on: true, order: 2 }, dues: { on: true, order: 3 }, recent: { on: true, order: 4 }
+        };
         const ERP_LABELS = { kpi: '📊 KPI কার্ড (আয়, ব্যয়, ব্যালেন্স, বকেয়া)', trend: '📈 ট্রেন্ড চার্ট (মাসভিত্তিক আয় বনাম ব্যয়)', dues: '⚠️ বকেয়া সতর্কতা', recent: '🕘 সাম্প্রতিক কার্যক্রম' };
+        const ERP_KPI_LABELS = { income: 'মোট আয়', expense: 'মোট ব্যয়', balance: 'ব্যালেন্স', due: 'মোট বকেয়া' };
         let _erpCfg = JSON.parse(JSON.stringify(ERP_DEFAULT));
         const _erpMerge = (cards) => {
             const out = JSON.parse(JSON.stringify(ERP_DEFAULT));
             Object.keys(out).forEach(k => { const c = cards && cards[k]; if (c) { out[k].on = c.on !== false; if (Number.isFinite(Number(c.order))) out[k].order = Number(c.order); } });
+            const savedKpiItems = cards && cards.kpi && cards.kpi.items;
+            Object.keys(out.kpi.items).forEach(k => {
+                if (savedKpiItems && Object.prototype.hasOwnProperty.call(savedKpiItems, k)) out.kpi.items[k] = savedKpiItems[k] !== false;
+            });
             return out;
         };
         try { const _c = JSON.parse(localStorage.getItem('mahfil_dash_cfg_v1') || 'null'); if (_c) _erpCfg = _erpMerge(_c); } catch (e) {}
@@ -13481,7 +13618,6 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
         };
         const mfErpDash = () => {
             try {
-                const cards = Object.keys(_erpCfg).filter(k => _erpCfg[k].on).sort((a, b) => _erpCfg[a].order - _erpCfg[b].order);
                 const admin = typeof isAdminUser === 'function' && isAdminUser();
                 const canNames = admin || window.currentUserCanSeeMemberDetails === true;
                 const active = (state.members || []).filter(m => m.status !== 'নিষ্ক্রিয়');
@@ -13490,12 +13626,13 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
                     const coll = totalCollection(), exp = totalExpense(), bal = currentBalance();
                     let dueTotal = 0, dueMembers = 0;
                     active.forEach(m => { const d = _erpDue(m); if (d.amount > 0) { dueTotal += d.amount; dueMembers++; } });
-                    body.kpi = `<div class="mf-erp-kpis">
-                      <div class="mf-erp-kpi inc"><div class="k">মোট আয়</div><div class="v">${fmtMoney(coll)}</div><div class="s">মাসিক ${fmtMoney(totalMonthlyCollection())} • বার্ষিক ${fmtMoney(totalYearlyCollection())}</div></div>
-                      <div class="mf-erp-kpi exp"><div class="k">মোট ব্যয়</div><div class="v">${fmtMoney(exp)}</div><div class="s">${toBengaliNum(state.expenses.length)} টি এন্ট্রি</div></div>
-                      <div class="mf-erp-kpi ${bal >= 0 ? 'bal' : 'neg'}"><div class="k">ব্যালেন্স</div><div class="v">${fmtMoney(bal)}</div><div class="s">${bal >= 0 ? 'তহবিল উদ্বৃত্ত' : '⚠️ ঘাটতি'}</div></div>
-                      <div class="mf-erp-kpi due"><div class="k">মোট বকেয়া</div><div class="v">${fmtMoney(dueTotal)}</div><div class="s">${toBengaliNum(dueMembers)} জন সদস্যের</div></div>
-                    </div>`;
+                    const kpis = [
+                        _erpCfg.kpi.items.income ? `<div class="mf-erp-kpi inc"><div class="k">মোট আয়</div><div class="v">${fmtMoney(coll)}</div><div class="s">মাসিক ${fmtMoney(totalMonthlyCollection())} • বার্ষিক ${fmtMoney(totalYearlyCollection())}</div></div>` : '',
+                        _erpCfg.kpi.items.expense ? `<div class="mf-erp-kpi exp"><div class="k">মোট ব্যয়</div><div class="v">${fmtMoney(exp)}</div><div class="s">${toBengaliNum(state.expenses.length)} টি এন্ট্রি</div></div>` : '',
+                        _erpCfg.kpi.items.balance ? `<div class="mf-erp-kpi ${bal >= 0 ? 'bal' : 'neg'}"><div class="k">ব্যালেন্স</div><div class="v">${fmtMoney(bal)}</div><div class="s">${bal >= 0 ? 'তহবিল উদ্বৃত্ত' : '⚠️ ঘাটতি'}</div></div>` : '',
+                        _erpCfg.kpi.items.due ? `<div class="mf-erp-kpi due"><div class="k">মোট বকেয়া</div><div class="v">${fmtMoney(dueTotal)}</div><div class="s">${toBengaliNum(dueMembers)} জন সদস্যের</div></div>` : ''
+                    ].filter(Boolean);
+                    body.kpi = kpis.length ? `<div class="mf-erp-kpis">${kpis.join('')}</div>` : '';
                 }
                 if (_erpCfg.trend.on) body.trend = `<div class="mf-erp-card"><div class="mf-erp-h">📈 মাসভিত্তিক আয় বনাম ব্যয়</div>${_erpTrendSvg()}</div>`;
                 if (_erpCfg.dues.on) {
@@ -13515,8 +13652,9 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
                     }).join('') : '<div class="empty-state small" style="padding:14px;">এখনো কোনো কার্যক্রম নেই।</div>')
                         : '<div class="small muted">কার্যক্রমের তালিকা দেখতে এডমিনের অনুমতি লাগে।</div>') + `</div>`;
                 }
+                const cards = Object.keys(_erpCfg).filter(k => _erpCfg[k].on && body[k]).sort((a, b) => _erpCfg[a].order - _erpCfg[b].order);
                 const cfgBtn = admin ? `<button type="button" class="btn btn-outline btn-sm no-print" id="mf-erp-cfg">⚙️ কার্ড সাজান</button>` : '';
-                if (!cards.length) return admin ? `<div class="mf-erp"><div class="mf-erp-top"><b>ড্যাশবোর্ড</b>${cfgBtn}</div><div class="small muted">সব কার্ড বন্ধ আছে।</div></div>` : '';
+                if (!cards.length) return admin ? `<div class="mf-erp"><div class="mf-erp-top"><b>ড্যাশবোর্ড</b>${cfgBtn}</div><div class="small muted">সব কার্ড বন্ধ বা লুকানো আছে।</div></div>` : '';
                 const small = cards.filter(k => k === 'dues' || k === 'recent'), big = cards.filter(k => k === 'kpi' || k === 'trend');
                 // ক্রম অনুযায়ী বসানো: kpi/trend পুরো প্রস্থ; dues/recent পাশাপাশি জোড়ায় (মোবাইলে এক কলাম)
                 let html = '', pair = [];
@@ -13543,11 +13681,13 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
                 return keys.map((k, i) => `<div class="mf-erp-cfgrow">
                     <label><input type="checkbox" data-erp-on="${k}" ${draft[k].on ? 'checked' : ''}> <span>${ERP_LABELS[k]}</span></label>
                     <span><button type="button" class="btn btn-outline btn-sm" data-erp-up="${k}" ${i === 0 ? 'disabled' : ''} aria-label="উপরে">↑</button>
-                    <button type="button" class="btn btn-outline btn-sm" data-erp-dn="${k}" ${i === keys.length - 1 ? 'disabled' : ''} aria-label="নিচে">↓</button></span></div>`).join('');
+                    <button type="button" class="btn btn-outline btn-sm" data-erp-dn="${k}" ${i === keys.length - 1 ? 'disabled' : ''} aria-label="নিচে">↓</button></span></div>` +
+                    (k === 'kpi' ? `<div class="mf-erp-kpi-cfg">${Object.keys(ERP_KPI_LABELS).map(item => `<label><input type="checkbox" data-erp-kpi="${item}" ${draft.kpi.items[item] ? 'checked' : ''}> <span>${ERP_KPI_LABELS[item]}</span></label>`).join('')}</div>` : '')
+                ).join('');
             };
             openModal(`
               <h3>⚙️ ড্যাশবোর্ড কার্ড সাজান</h3>
-              <p class="small muted">চালু/বন্ধ ও ক্রম সবার জন্য (ইউজার ও পার্সোনাল প্যানেলসহ) লাইভ প্রযোজ্য হবে।</p>
+              <p class="small muted">এখানে Admin যে কার্ড চালু রাখবেন, User-রাও সেটিই দেখবেন। KPI-র প্রতিটি অংশ আলাদাভাবে চালু/বন্ধ করা যাবে।</p>
               <div id="erp-cfg-list">${draw()}</div>
               <div class="modal-actions"><button class="btn btn-outline" id="erp-cfg-reset">↩️ ডিফল্ট</button><button class="btn btn-outline" id="erp-cfg-cancel">বাতিল</button><button class="btn btn-primary" id="erp-cfg-save">সংরক্ষণ করুন</button></div>
             `, () => {
@@ -13562,6 +13702,7 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
                 };
                 const wire = () => {
                     list.querySelectorAll('[data-erp-on]').forEach(c => c.onchange = () => { draft[c.dataset.erpOn].on = c.checked; });
+                    list.querySelectorAll('[data-erp-kpi]').forEach(c => c.onchange = () => { draft.kpi.items[c.dataset.erpKpi] = c.checked; });
                     list.querySelectorAll('[data-erp-up]').forEach(b => b.onclick = () => swap(b.dataset.erpUp, -1));
                     list.querySelectorAll('[data-erp-dn]').forEach(b => b.onclick = () => swap(b.dataset.erpDn, 1));
                 };
@@ -14151,7 +14292,7 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
                 </div>
                 <div class="export-main">${selectedMembersTableHtml(members)}</div>
               `;
-                const canvas = await html2canvas(capture, { backgroundColor: '#f6f3ea', scale: 2, useCORS: true });
+                const canvas = await html2canvas(capture, { backgroundColor: '#f6f3ea', scale: exportCaptureScale(capture), useCORS: true });
                 const link = document.createElement('a');
                 const dd = String(now.getDate()).padStart(2, '0');
                 const mm = String(now.getMonth() + 1).padStart(2, '0');
@@ -14318,7 +14459,7 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
                   ${memberDetailsExportHtml(m)}
                 </div>
               `;
-                const canvas = await html2canvas(capture, { backgroundColor: '#f6f3ea', scale: 2, useCORS: true });
+                const canvas = await html2canvas(capture, { backgroundColor: '#f6f3ea', scale: exportCaptureScale(capture), useCORS: true });
                 const link = document.createElement('a');
                 const dd = String(now.getDate()).padStart(2, '0');
                 const mm = String(now.getMonth() + 1).padStart(2, '0');
@@ -15035,7 +15176,7 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
             } finally {
                 if (capture) capture.remove();
                 if (btn) { btn.disabled = false;
-                    btn.textContent = orig; }
+                    btn.innerHTML = orig; }
             }
         };
 
@@ -15477,50 +15618,6 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
                             openCategoryManager();
                         });
                 }));
-            });
-        };
-
-        const expenseFormHtml = (r) => {
-            const cat = r ? categoryById(r.categoryId) : null;
-            return `
-            <h3>${r ? 'খরচ সম্পাদনা' : 'নতুন খরচ যোগ করুন'}</h3>
-            <div class="field"><label>তারিখ *</label><input type="date" id="f-date" value="${r?.date || todayISO()}"></div>
-            <div class="field"><label>বিবরণ *</label><input type="text" id="f-desc" value="${escapeHtml(r?.desc || '')}" placeholder="যেমন: প্যান্ডেল ভাড়া"></div>
-            <div class="field"><label>ক্যাটাগরি *</label><select id="f-cat"><option value="">— নির্বাচন —</option>${state.categories.map(c => `<option value="${c.id}" ${c.id === r?.categoryId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}</select><p class="small muted" id="cat-desc" style="margin-top:6px;">${escapeHtml(cat?.desc || '')}</p></div>
-            <div class="field"><label>পরিমাণ *</label><input type="number" id="f-amount" value="${r?.amount ?? ''}" min="0"></div>
-            <div class="field"><label>মন্তব্য</label><textarea id="f-remarks" rows="2">${escapeHtml(r?.remarks || '')}</textarea></div>
-            <div class="modal-actions"><button class="btn btn-outline" id="f-cancel">বাতিল</button><button class="btn btn-primary" id="f-save">সংরক্ষণ</button></div>
-          `;
-        };
-
-        const openExpenseForm = (entryId) => {
-            const r = entryId ? state.expenses.find(x => x.id === entryId) : null;
-            openModal(expenseFormHtml(r), () => {
-                document.getElementById('f-cancel').onclick = closeModal;
-                document.getElementById('f-cat').addEventListener('change', e => {
-                    const c = categoryById(e.target.value);
-                    document.getElementById('cat-desc').textContent = c?.desc || '';
-                });
-                document.getElementById('f-save').onclick = () => {
-                    const desc = document.getElementById('f-desc').value.trim();
-                    const cat = document.getElementById('f-cat').value;
-                    const amount = Number(document.getElementById('f-amount').value) || 0;
-                    if (!desc || !cat || !amount) { toast('বিবরণ, ক্যাটাগরি ও পরিমাণ আবশ্যক'); return; }
-                    const data = { date: document.getElementById('f-date').value || todayISO(), desc,
-                        categoryId: cat, amount, remarks: document.getElementById('f-remarks').value.trim() };
-                    if (r) { Object.assign(r, data);
-                        saveState();
-                        addActivityLog('edit', 'expense', r.id, `"${desc}" — ব্যয় সম্পাদনা`);
-                        toast('হালনাগাদ হয়েছে'); } else {
-                        const ne = { id: uid(), ...data };
-                        state.expenses.push(ne);
-                        saveState();
-                        addActivityLog('add', 'expense', ne.id, `"${desc}" — ${fmtMoney(amount)} ব্যয় যোগ`);
-                        toast('নতুন খরচ যোগ করা হয়েছে');
-                    }
-                    closeModal();
-                    renderMain();
-                };
             });
         };
 
@@ -16002,7 +16099,7 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
                     <button class="btn btn-outline btn-sm" id="self-edit-profile-btn">✎ প্রোফাইল সম্পাদনা</button>
                     <button class="btn btn-primary btn-sm" id="self-request-btn">📨 রিকোয়েস্ট</button>
                     <button class="btn btn-outline btn-sm" id="self-comment-btn">💬 কমেন্ট</button>
-                    <!-- 🆕 [ধাপ ০৭] আলাদা "মাসিক সংগ্রহ" বাটন এখান থেকে সরানো হলো — এখন মোবাইলে নিচের নেভের "সংগ্রহ", ডেস্কটপে টেবিলের উপরের অ্যাকশন-বারে (ডুপ্লিকেট এড়াতে) -->
+                    ${(!hasGeneralView() && window.hasPerm('canCollectMonthly')) ? '<button class="btn btn-smart-collect btn-sm" id="self-monthly-collection-btn">💰 মাসিক সংগ্রহ</button>' : ''}
                     <button class="btn btn-outline btn-sm" data-ibx-open="1">🔔 ইনবক্স</button>
                     <button class="btn btn-danger btn-sm" id="self-logout-btn">🚪 লগ আউট</button>
                   </div>
@@ -16825,9 +16922,7 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
             sidebar.setAttribute('tabindex', '-1');
             const s = state.settings;
             // 🆕 বাগ ফিক্স: হেডারের মতো এখানেও আসল লোগো/ছবি দেখানো হবে
-            const markHtml2 = s.logoUrl && s.logoUrl.trim() !== '' ?
-                `<img src="${escapeHtml(toDirectImageUrl(s.logoUrl))}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">` :
-                `<span class="icon">${escapeHtml(s.logo || '☪')}</span>`;
+            const markHtml2 = `<img src="${LOCAL_BRAND_LOGO_SRC}" alt="প্রতিষ্ঠানের লোগো" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
 
             refreshReadStateForActiveTab(); // 🆕 সক্রিয় ট্যাবে থাকলে সেটা "দেখা হয়েছে" হিসেবে চিহ্নিত হবে
             const noticeCount = getUnreadCount('notices');
@@ -16919,7 +17014,7 @@ ${pmItem('sidebar-action-ai', '', 'এআই চ্যাট বট')}
             ${dragResizeWrap('sidebar-home', `<div class="sidebar-item pm-home" id="sidebar-home" role="button" tabindex="0"><span class="icon" aria-hidden="true">🏠</span><span class="pm-lbl-main">${editableLabel('home', getHomeLabel())}</span></div>`)}
             ${su ? dragResizeWrap('sidebar-logout', `<div class="sidebar-item logout-item" id="sidebar-logout" role="button" tabindex="0"><span class="icon-circle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg></span><span class="pm-lbl-main">${editableLabel('btn:sidebar-logout', getButtonLabel('sidebar-logout'))}</span></div>`) : ''}
             <div class="sidebar-footer pm-footer">
-              <div class="pm-foot-text">${escapeHtml(getFooterText() || s.name || '')}</div>
+              <div class="pm-foot-text">${footerHtml(getFooterText() || s.name || '')}</div>
               <div class="pm-foot-ver">${escapeHtml(s.name || '')} · ${escapeHtml(getVersionText())}</div>
             </div>
           `;
@@ -17070,7 +17165,8 @@ ${pmItem('sidebar-action-ai', '', 'এআই চ্যাট বট')}
                 setText('#brand-name', s.name || '');
                 setText('#brand-address', s.address || '');
                 setText('#brand-contact', (s.contact || '') + '\u00A0\u2022\u00A0আর্থিক সারাংশ ' + (s.period || ''));
-                setText('#app > footer.no-print', getFooterText());
+                const footer = document.querySelector('#app > footer.no-print');
+                if (footer) footer.innerHTML = footerHtml(getFooterText());
                 // সাইডবার (মোবাইল মেনু): খোলা থাকলে ভেঙে না ফেলে একটু পরে আবার চেষ্টা
                 const sb = document.getElementById('mobile-sidebar');
                 if (sb && sb.classList.contains('open')) {
@@ -17085,10 +17181,7 @@ ${pmItem('sidebar-action-ai', '', 'এআই চ্যাট বট')}
         const renderShell = () => {
             const app = document.getElementById('app');
             const s = state.settings;
-            const logoUrl = s.logoUrl;
-            const markHtml = logoUrl && logoUrl.trim() !== '' ?
-                `<img src="${escapeHtml(toDirectImageUrl(logoUrl))}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">` :
-                escapeHtml(s.logo || '☪');
+            const markHtml = `<img src="${LOCAL_BRAND_LOGO_SRC}" alt="প্রতিষ্ঠানের লোগো" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
 
             const user = window.currentUser;
             const isLoggedIn = !!user;
@@ -17117,6 +17210,8 @@ ${pmItem('sidebar-action-ai', '', 'এআই চ্যাট বট')}
                   ${isMobile() ? dragResizeWrap('desktop-mode', withVisibility('btn-desktop-mode', `<button class="btn btn-outline btn-sm header-icon-btn" id="btn-desktop-mode" style="background:rgba(255,255,255,.1);color:var(--gold-100);border-color:rgba(255,255,255,.25);" title="ডেক্সটপ মোড"><span>🖥️</span><span class="icon-label">${desktopModeForced ? 'মোবাইল মোড' : 'ডেক্সটপ মোড'}</span></button>`)) : ''}
                   ${dragResizeWrap('manual-sync', withVisibility('btn-manual-sync', `<button class="btn btn-outline btn-sm header-icon-btn" id="btn-manual-sync" style="background:rgba(255,255,255,.1);color:var(--gold-100);border-color:rgba(255,255,255,.25);${isLoggedIn ? '' : 'display:none;'}" title="এখনই ক্লাউড থেকে সর্বশেষ ডেটা আনুন"><span>🔄</span><span class="icon-label">${editableLabel('btn:manual-sync', getButtonLabel('manual-sync'))}</span></button>`))}
                   ${dragResizeWrap('dark-mode', withVisibility('btn-dark-mode', `<button class="btn btn-outline btn-sm header-icon-btn" id="btn-dark-mode" style="background:rgba(255,255,255,.1);color:var(--gold-100);border-color:rgba(255,255,255,.25);" title="ডার্ক মোড"><span>${darkMode ? '☀️' : '🌙'}</span><span class="icon-label">${darkMode ? 'লাইট মোড' : 'ডার্ক মোড'}</span></button>`))}
+                  ${(!((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true)) ? `<button class="btn btn-outline btn-sm header-icon-btn" id="btn-install-app" style="background:rgba(255,255,255,.1);color:var(--gold-100);border-color:rgba(255,255,255,.25);" title="সফটওয়্যার ইনস্টল করুন"><span>📲</span><span class="icon-label">ইনস্টল</span></button>` : ''}
+                  <button class="btn btn-outline btn-sm header-icon-btn" id="btn-push-enable" style="background:rgba(255,255,255,.1);color:var(--gold-100);border-color:rgba(255,255,255,.25);" title="পুশ নোটিফিকেশন চালু করুন"><span>🔔</span><span class="icon-label">নোটি-অন</span></button>
                   ${dragResizeWrap('chat', withVisibility('btn-chat', `<button class="btn btn-outline btn-sm header-icon-btn" id="btn-chat" style="background:rgba(255,255,255,.1);color:var(--gold-100);border-color:rgba(255,255,255,.25);"><span>💬</span><span class="icon-label">${editableLabel('btn:chat', getButtonLabel('chat'))}</span></button>`))}
                   ${dragResizeWrap('active-users', withVisibility('btn-active-users', `<button class="btn btn-outline btn-sm header-icon-btn active-users-btn" id="btn-active-users" style="background:rgba(255,255,255,.1);color:var(--gold-100);border-color:rgba(255,255,255,.25);position:relative;" title="সক্রিয় সদস্যবৃন্দ"><span></span><span class="icon-label">সক্রিয়</span><span class="active-users-badge-count">0</span></button>`))}
                   ${dragResizeWrap('jpg', withVisibility('btn-jpg', `<button class="btn btn-outline btn-sm header-icon-btn" id="btn-jpg" style="background:rgba(255,255,255,.1);color:var(--gold-100);border-color:rgba(255,255,255,.25);"><span>🖼️</span><span class="icon-label">${editableLabel('btn:jpg', getButtonLabel('jpg'))}</span></button>`))}
@@ -17160,7 +17255,7 @@ ${pmItem('sidebar-action-ai', '', 'এআই চ্যাট বট')}
                 <span class="bottom-nav-label">মেনু</span>
               </button>
             </nav>
-            <footer class="no-print">${escapeHtml(getFooterText())}</footer>
+            <footer class="no-print">${footerHtml(getFooterText())}</footer>
           `;
 
             renderTabs();
@@ -17186,7 +17281,20 @@ ${pmItem('sidebar-action-ai', '', 'এআই চ্যাট বট')}
                 manualSyncBtn.classList.remove('is-syncing');
                 if (label) label.textContent = 'সিঙ্ক';
             });
-            document.getElementById('btn-print').addEventListener('click', () => window.print());
+            document.getElementById('btn-print').addEventListener('click', () => {
+                const useLandscape = (currentTab === 'members' || currentTab === 'monthly' || currentTab === 'yearly');
+                const _printOrientationStyle = useLandscape ? document.createElement('style') : null;
+                if (_printOrientationStyle) {
+                    _printOrientationStyle.textContent = '@page { size: A4 landscape; margin: 8mm; }';
+                    document.head.appendChild(_printOrientationStyle);
+                }
+                const _cleanupPrintOrientationStyle = () => {
+                    if (_printOrientationStyle) _printOrientationStyle.remove();
+                    window.removeEventListener('afterprint', _cleanupPrintOrientationStyle);
+                };
+                window.addEventListener('afterprint', _cleanupPrintOrientationStyle);
+                window.print();
+            });
             document.getElementById('btn-jpg').addEventListener('click', () => {
                 toast('জেপিজি তৈরি হচ্ছে...');
                 exportCurrentViewAsImage();
@@ -17201,6 +17309,32 @@ ${pmItem('sidebar-action-ai', '', 'এআই চ্যাট বট')}
             document.getElementById('btn-notify').addEventListener('click', () => { if (window.mfInboxUnread && window.mfInboxUnread() > 0) window.mfInboxOpen(); else goToTab('notifications'); });
             // 🆕 ডার্ক মোড টগল
             document.getElementById('btn-dark-mode').addEventListener('click', toggleDarkMode);
+            // 🆕 সফটওয়্যার ইনস্টল ও পুশ-নোটিফিকেশন চালু বাটন
+            const installAppBtn = document.getElementById('btn-install-app');
+            if (installAppBtn) installAppBtn.addEventListener('click', () => {
+                if (typeof window.mfInstallApp === 'function') window.mfInstallApp();
+                else toast('ব্রাউজার মেনু (⋮) থেকে "Add to Home screen" ব্যবহার করুন।');
+            });
+            const pushEnableBtn = document.getElementById('btn-push-enable');
+            if (pushEnableBtn) pushEnableBtn.addEventListener('click', async () => {
+                if (typeof window.mfPushEnable !== 'function') { toast('সিস্টেম লোড হচ্ছে...'); return; }
+                pushEnableBtn.disabled = true;
+                try {
+                    const r = await window.mfPushEnable();
+                    openModal(`
+                      <h3>${r && r.ok ? '✅ নোটিফিকেশন চালু হয়েছে' : '🔔 নোটিফিকেশন স্ট্যাটাস'}</h3>
+                      <div style="white-space:pre-line;line-height:1.7;font-size:14px;">${escapeHtml((r && r.lines ? r.lines : ['অজানা অবস্থা']).join('\n'))}</div>
+                      <div class="modal-actions"><button class="btn btn-primary" id="push-st-ok">ঠিক আছে</button></div>
+                    `, () => {
+                        const okb = document.getElementById('push-st-ok');
+                        if (okb) okb.onclick = closeModal;
+                    });
+                } catch (e) {
+                    toast('❌ ' + (e && e.message ? e.message : 'নোটিফিকেশন চালু করা যায়নি'));
+                } finally {
+                    pushEnableBtn.disabled = false;
+                }
+            });
             // 🆕 ডেক্সটপ মোড টগল (শুধু মোবাইলে দৃশ্যমান)
             const desktopBtn = document.getElementById('btn-desktop-mode');
             if (desktopBtn) desktopBtn.addEventListener('click', toggleDesktopMode);
@@ -18228,15 +18362,18 @@ ${pmItem('sidebar-action-ai', '', 'এআই চ্যাট বট')}
             });
         };
 
-        // 🆕 লগইন ফর্মের গোল আইকনে (☪) এডমিন-সেট করা লোগো ছবি (সেটিংস থেকে, Google Drive
-        // লিংকসহ) দেখানো হয় — এতদিন এটি সবসময় স্থির ☪ দেখাতো, সেটিংসের লোগো URL উপেক্ষা করে।
         const applyAuthGateLogo = () => {
-            const logoUrl = (state && state.settings && state.settings.logoUrl || '').trim();
-            const html = logoUrl
-                ? `<img src="${escapeHtml(toDirectImageUrl(logoUrl))}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`
-                : '☪';
+            const settings = state && state.settings || {};
             const mainLogo = document.querySelector('#auth-gate .auth-gate-box:not(#gate-status-box) .auth-gate-logo');
-            if (mainLogo) mainLogo.innerHTML = html;
+            if (!mainLogo) return;
+            const img = document.createElement('img');
+            img.alt = 'প্রতিষ্ঠানের লোগো';
+            img.src = LOCAL_BRAND_LOGO_SRC;
+            img.style.cssText = 'display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;';
+            img.addEventListener('error', () => {
+                mainLogo.textContent = settings.logo || '☪';
+            }, { once: true });
+            mainLogo.replaceChildren(img);
         };
         window.applyAuthGateLogo = applyAuthGateLogo;
 
@@ -18360,8 +18497,20 @@ ${pmItem('sidebar-action-ai', '', 'এআই চ্যাট বট')}
             const btn = document.getElementById('gate-login-btn');
             const emailInp = document.getElementById('gate-email');
             const passInp = document.getElementById('gate-password');
+            const passToggle = document.getElementById('gate-password-toggle');
             const errEl = document.getElementById('gate-error');
             if (!btn || !emailInp || !passInp || !errEl) return;
+            if (passToggle) passToggle.addEventListener('click', () => {
+                const show = passInp.type === 'password';
+                passInp.type = show ? 'text' : 'password';
+                passToggle.innerHTML = show
+                    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a14.8 14.8 0 0 1-3.1 3.9"/><path d="M6.6 6.6C3.9 8.3 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.1-.8"/></svg>'
+                    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+                passToggle.setAttribute('aria-pressed', String(show));
+                passToggle.setAttribute('aria-label', show ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখান');
+                passToggle.title = show ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখান';
+                passInp.focus();
+            });
             const doGateLogin = async () => {
                 const email = emailInp.value.trim();
                 const pass = passInp.value.trim();
@@ -18826,6 +18975,19 @@ ${pmItem('sidebar-action-ai', '', 'এআই চ্যাট বট')}
                     if (l.length > keep) l.length = keep;
                 }
                 if (!Object.keys(out).length) return;
+                const _L = window.mfPeriod && window.mfPeriod.current();
+                if (_L) {
+                    const _r = window.mfPeriod.check({
+                        monthly: out.monthly || fresh.monthly,
+                        yearly: out.yearly || fresh.yearly,
+                        expenses: out.expenses || fresh.expenses
+                    }, _L);
+                    if (!_r.ok) {
+                        const _err = new Error(window.mfPeriod.message(_r));
+                        _err.mfPeriod = true;
+                        throw _err;
+                    }
+                }
                 tx.update(ref, out);
             });
         };
@@ -19585,9 +19747,9 @@ ${pmItem('sidebar-action-ai', '', 'এআই চ্যাট বট')}
    ১) কলামের প্রস্থ: এডমিনের সেট করা প্রস্থ (সংখ্যা/ড্র্যাগ) যেসব টেবিলে আছে, সেগুলো হুবহু ওই প্রস্থে বসে
       (table-layout:fixed), লেখা বড় হলে অটো wrap হয়।
    ২) প্রতিটা টেবিলের ঠিক উপরে ছোট টুলবার: A− / ১০০% / A+ (লেখার সাইজ) আর ↩ Wrap বাটন
-      (অটো → সব টেবিল wrap → বন্ধ, ট্যাপে ঘুরে ঘুরে)। কোনো টেবিলের রেন্ডার-কোডে হাত না দিয়ে, DOM-এ নতুন টেবিল
+      (প্রতি টেবিল আলাদাভাবে অটো → সব → বন্ধ, ট্যাপে ঘুরে ঘুরে)। কোনো টেবিলের রেন্ডার-কোডে হাত না দিয়ে, DOM-এ নতুন টেবিল
       আসামাত্র এই ইঞ্জিন নিজে বসিয়ে নেয়, তাই নতুন/পুরনো সব টেবিলেই পাওয়া যায়।
-   পছন্দ সেভ: localStorage (সাথে সাথে) + userPrefs/{uid}/prefs/tableFont (ক্লাউড, লগইনে ফিরে আসে)। */
+   লেখার আকার সেভ: localStorage + userPrefs/{uid}/prefs/tableFont; Wrap মোড প্রতি টেবিলের জন্য আলাদা localStorage-এ সেভ হয়। */
 (function () {
     if (window.__colLayoutEngine2) return;
     window.__colLayoutEngine2 = true;
@@ -19597,9 +19759,14 @@ ${pmItem('sidebar-action-ai', '', 'এআই চ্যাট বট')}
     var MODES = ['auto', 'all', 'off'];
     var MODE_LABEL = { auto: '↩ Wrap: অটো', all: '↩ Wrap: সব', off: '↩ Wrap: বন্ধ' };
     var MODE_TITLE = {
-        auto: 'অটো — প্রস্থ সেট করা কলামে লেখা বড় হলে পরের লাইনে নামবে। ট্যাপ করলে "সব" মোড',
-        all: 'সব — সব টেবিলের সব লেখা কলামে ভেঙে পরের লাইনে নামবে (মোবাইলের জন্য সেরা)। ট্যাপ করলে "বন্ধ"',
-        off: 'বন্ধ — সব লেখা এক লাইনে, বেশি হলে "…"। ট্যাপ করলে "অটো"'
+        auto: 'অটো — এই টেবিলের প্রস্থ সেট করা কলামে বড় লেখা পরের লাইনে নামবে। ট্যাপ করলে "সব" মোড',
+        all: 'সব — এই টেবিলের সব লেখা পরের লাইনে নামবে। ট্যাপ করলে "বন্ধ"',
+        off: 'বন্ধ — এই টেবিলের লেখা এক লাইনে থাকবে, বেশি হলে "…"। ট্যাপ করলে "অটো"'
+    };
+    var escapeTitleAttribute = function (value) {
+        return String(value).replace(/[&<>"']/g, function (ch) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+        });
     };
     var scale = 1, wrapMode = 'auto';
     var html = document.documentElement;
@@ -19613,8 +19780,9 @@ ${pmItem('sidebar-action-ai', '', 'এআই চ্যাট বট')}
         'html.tbl-font-custom table:not(.no-tbl-font){font-size:calc(var(--tbl-base-fs)*var(--tbl-font-scale,1)) !important}' +
         'html.tbl-font-custom table:not(.no-tbl-font) th,html.tbl-font-custom table:not(.no-tbl-font) td{font-size:inherit !important}' +
         'html.tbl-font-custom table.yearly-matrix-table th,html.tbl-font-custom table.yearly-matrix-table td{font-size:calc(11.5px*var(--tbl-font-scale,1)) !important}' +
-        'html.tbl-wrap-all table:not(.no-tbl-font) th,html.tbl-wrap-all table:not(.no-tbl-font) td{white-space:normal !important;overflow-wrap:anywhere;word-break:break-word}' +
-        'html.tbl-wrap-all table:not(.cols-fixed):not(.no-tbl-font){min-width:0 !important}' +
+        'table[data-mf-tbl-wrap="all"]:not(.no-tbl-font) th,table[data-mf-tbl-wrap="all"]:not(.no-tbl-font) td{white-space:normal !important;overflow-wrap:anywhere;word-break:break-word}' +
+        'table[data-mf-tbl-wrap="all"]:not(.cols-fixed):not(.no-tbl-font){min-width:0 !important}' +
+        'table[data-mf-tbl-wrap="off"]:not(.no-tbl-font) th,table[data-mf-tbl-wrap="off"]:not(.no-tbl-font) td{white-space:nowrap !important;overflow:hidden;text-overflow:ellipsis}' +
         '}' +
         '.act-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:5px}' +
         '.act-row>.btn,.act-row>button{margin:0 !important;flex:0 0 auto}' +
@@ -19623,8 +19791,8 @@ ${pmItem('sidebar-action-ai', '', 'এআই চ্যাট বট')}
         '.tbl-tools button:active{transform:scale(.94)}' +
         '.tbl-tools .tbl-pct{min-width:50px;font-weight:600}' +
         '.tbl-tools .tbl-wrap-btn{font-weight:600}' +
-        'html.tbl-wrap-all .tbl-tools .tbl-wrap-btn{background:var(--emerald-800,#1c4a41);color:var(--gold-100,#f5e9c8);border-color:transparent}' +
-        'html.tbl-nowrap .tbl-tools .tbl-wrap-btn{opacity:.75}' +
+        '.tbl-tools .tbl-wrap-btn[data-state="all"]{background:var(--emerald-800,#1c4a41);color:var(--gold-100,#f5e9c8);border-color:transparent}' +
+        '.tbl-tools .tbl-wrap-btn[data-state="off"]{opacity:.75}' +
         '@media print{.tbl-tools{display:none !important}}';
     var st = document.createElement('style');
     st.id = 'tbl-engine-style';
@@ -19632,6 +19800,65 @@ ${pmItem('sidebar-action-ai', '', 'এআই চ্যাট বট')}
     document.head.appendChild(st);
 
     /* ---------- অবস্থা প্রয়োগ + সেভ ---------- */
+    var uid = function () { return (window.currentUser && window.currentUser.uid) || ''; };
+    var tableWrapPrefs = new WeakMap(), tableKeys = new WeakMap();
+    var tableWrapPrefsUid = uid(), tableWrapPrefsPrefix = 'tblPrefs:user-table-wrap:';
+    var tableBaseKey = function (tb) {
+        var explicit = tb.getAttribute('data-tbl-key') || tb.getAttribute('data-mf-tid');
+        if (explicit) return 'explicit:' + explicit;
+        var root = tb.closest('[id]'), rootId = root ? root.id : 'document';
+        var heads = tb.tHead && tb.tHead.rows[0] ? Array.prototype.map.call(tb.tHead.rows[0].cells, function (c) { return c.textContent.replace(/\s+/g, ' ').trim(); }).join('|') : '';
+        return rootId + ':' + heads;
+    };
+    var tableKey = function (tb) {
+        if (tableKeys.has(tb)) return tableKeys.get(tb);
+        var base = tableBaseKey(tb), ordinal = 0;
+        Array.prototype.forEach.call(document.querySelectorAll('table'), function (other) {
+            if (other !== tb && (other.compareDocumentPosition(tb) & Node.DOCUMENT_POSITION_FOLLOWING) && tableBaseKey(other) === base) ordinal++;
+        });
+        var key = base + ':n' + ordinal;
+        tableKeys.set(tb, key);
+        return key;
+    };
+    var getTableWrapMode = function (tb) {
+        var currentUid = uid();
+        if (tableWrapPrefsUid !== currentUid) { tableWrapPrefs = new WeakMap(); tableWrapPrefsUid = currentUid; }
+        if (tableWrapPrefs.has(tb)) {
+            var cached = tableWrapPrefs.get(tb);
+            return cached === 'default' ? wrapMode : cached;
+        }
+        try {
+            var saved = localStorage.getItem(tableWrapPrefsPrefix + currentUid + ':' + tableKey(tb));
+            if (MODES.indexOf(saved) >= 0) { tableWrapPrefs.set(tb, saved); return saved; }
+        } catch (e) { console.error('[টেবিল-টুলবার] টেবিলের Wrap পছন্দ পড়া ব্যর্থ:', e); }
+        tableWrapPrefs.set(tb, 'default');
+        return wrapMode;
+    };
+    var setTableWrapMode = function (tb, mode) {
+        tableWrapPrefs.set(tb, mode);
+        try { localStorage.setItem(tableWrapPrefsPrefix + uid() + ':' + tableKey(tb), mode); }
+        catch (e) { console.error('[টেবিল-টুলবার] টেবিলের Wrap পছন্দ সংরক্ষণ ব্যর্থ:', e); }
+    };
+    var tableForWrapButton = function (button) {
+        var bar = button.closest('.tbl-tools'), host = bar && bar.nextElementSibling;
+        if (!host) return null;
+        return host.matches('table') ? host : host.querySelector('table');
+    };
+    var applyTableWrap = function (tb) {
+        var mode = getTableWrapMode(tb), host = tb.closest('.table-wrap') || tb;
+        if (mode === 'auto') tb.removeAttribute('data-mf-tbl-wrap');
+        else tb.setAttribute('data-mf-tbl-wrap', mode);
+        var bar = host.previousElementSibling;
+        var button = bar && bar.classList.contains('tbl-tools') && bar.querySelector('.tbl-wrap-btn');
+        if (button) {
+            button.textContent = MODE_LABEL[mode];
+            button.title = MODE_TITLE[mode];
+            button.dataset.state = mode;
+        }
+    };
+    var applyAllTableWraps = function () {
+        document.querySelectorAll('table').forEach(applyTableWrap);
+    };
     var nearest = function (s) {
         s = Number(s) || 1;
         return STEPS.reduce(function (b, x) { return Math.abs(x - s) < Math.abs(b - s) ? x : b; }, 1);
@@ -19639,12 +19866,10 @@ ${pmItem('sidebar-action-ai', '', 'এআই চ্যাট বট')}
     var apply = function () {
         html.style.setProperty('--tbl-font-scale', String(scale));
         html.classList.toggle('tbl-font-custom', scale !== 1);
-        html.classList.toggle('tbl-wrap-all', wrapMode === 'all');
-        html.classList.toggle('tbl-nowrap', wrapMode === 'off');
+        html.classList.remove('tbl-wrap-all', 'tbl-nowrap');
         document.querySelectorAll('.tbl-pct').forEach(function (b) { b.textContent = Math.round(scale * 100) + '%'; });
-        document.querySelectorAll('.tbl-wrap-btn').forEach(function (b) { b.textContent = MODE_LABEL[wrapMode]; b.title = MODE_TITLE[wrapMode]; });
+        applyAllTableWraps();
     };
-    var uid = function () { return (window.currentUser && window.currentUser.uid) || ''; };
     var save = function () {
         var o = { scale: scale, wrapMode: wrapMode };
         try {
@@ -19725,9 +19950,13 @@ ${pmItem('sidebar-action-ai', '', 'এআই চ্যাট বট')}
         if (!t || !t.closest) return;
         var wb = t.closest('[data-tbl-wrap]');
         if (wb) {
+            var wrapTable = tableForWrapButton(wb);
+            if (!wrapTable) return;
             e.preventDefault();
-            wrapMode = MODES[(MODES.indexOf(wrapMode) + 1) % MODES.length];
-            apply(); save(); return;
+            var nextMode = MODES[(MODES.indexOf(getTableWrapMode(wrapTable)) + 1) % MODES.length];
+            setTableWrapMode(wrapTable, nextMode);
+            applyTableWrap(wrapTable);
+            return;
         }
         var b = t.closest('[data-tbl-font]');
         if (!b) return;
@@ -19841,11 +20070,12 @@ ${pmItem('sidebar-action-ai', '', 'এআই চ্যাট বট')}
     };
 
     /* ---------- প্রতিটা টেবিলের উপরে টুলবার বসানো ---------- */
-    var barHtml = function () {
+    var barHtml = function (tb) {
+        var tableWrapMode = getTableWrapMode(tb);
         return '<button type="button" data-tbl-font="-1" title="লেখা ছোট করুন">A−</button>' +
             '<button type="button" class="tbl-pct" data-tbl-font="0" title="ডিফল্ট সাইজে (১০০%) ফিরুন">' + Math.round(scale * 100) + '%</button>' +
             '<button type="button" data-tbl-font="1" title="লেখা বড় করুন">A+</button>' +
-            '<button type="button" class="tbl-wrap-btn" data-tbl-wrap="1" title="' + MODE_TITLE[wrapMode] + '">' + MODE_LABEL[wrapMode] + '</button>';
+            '<button type="button" class="tbl-wrap-btn" data-tbl-wrap="1" data-state="' + tableWrapMode + '" title="' + escapeTitleAttribute(MODE_TITLE[tableWrapMode]) + '">' + MODE_LABEL[tableWrapMode] + '</button>';
     };
     var injectBars = function (tb) {
         if (!tb.tHead || tb.classList.contains('no-tbl-font')) return;
@@ -19861,7 +20091,7 @@ ${pmItem('sidebar-action-ai', '', 'এআই চ্যাট বট')}
         if (cs.display === 'grid' || cs.display === 'inline-grid' || ((cs.display === 'flex' || cs.display === 'inline-flex') && cs.flexDirection.indexOf('row') === 0)) return;
         var bar = document.createElement('div');
         bar.className = 'tbl-tools no-print';
-        bar.innerHTML = barHtml();
+        bar.innerHTML = barHtml(tb);
         parent.insertBefore(bar, host);
     };
 
@@ -19871,6 +20101,7 @@ ${pmItem('sidebar-action-ai', '', 'এআই চ্যাট বট')}
         for (var i = 0; i < tbs.length; i++) {
             var tb = tbs[i];
             injectBars(tb);
+            applyTableWrap(tb);
             tidyActionCells(tb);
             if (!tb.classList.contains('cols-fixed')) {
                 // data-fit-auto: প্রস্থ সেট না থাকলেও (শুধু ইউজার/পার্সোনালে) কন্টেইনারে ফিট করা হয় — ছোট মডাল-টেবিলে কলাম ওভারল্যাপ ঠেকাতে
