@@ -884,6 +884,11 @@
         }
 
         /* ===== মোডাল ===== */
+        html.mf-scroll-lock,
+        body.mf-scroll-lock {
+            overflow: hidden !important;
+            overscroll-behavior: none !important;
+        }
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -895,6 +900,8 @@
             z-index: 50;
             padding: 20px;
             animation: fadeIn .2s ease;
+            overscroll-behavior: contain;
+            touch-action: none;
         }
         .modal {
             background: var(--paper-raised);
@@ -904,6 +911,9 @@
             max-width: 500px;
             max-height: 88vh;
             overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
             box-shadow: 0 20px 60px rgba(0, 0, 0, .35);
             animation: slideUp .25s ease;
         }
@@ -3305,6 +3315,29 @@
                 border-color: rgba(52, 211, 153, .45) !important;
                 color: #baf5d4 !important;
                 padding: 8px 10px !important;
+            }
+            /* 🆕 [v1.2.2] মোবাইলে সক্রিয় বাটনের পাশে Notifier (নোটি-অন) ও Install App বাটন দৃশ্যমান ও সহজে ট্যাপযোগ্য */
+            .topbar-actions #btn-install-app,
+            .topbar-actions #btn-push-enable {
+                display: inline-flex !important;
+                align-items: center;
+                gap: 4px;
+                padding: 8px 10px !important;
+                font-size: 12px !important;
+                min-height: 36px;
+                background: rgba(232, 200, 119, .16) !important;
+                border-color: rgba(232, 200, 119, .5) !important;
+                color: var(--gold-100) !important;
+            }
+            .topbar-actions #btn-install-app .icon-label,
+            .topbar-actions #btn-push-enable .icon-label {
+                display: inline !important;
+                font-size: 11px !important;
+            }
+            .mf-notif-highlight {
+                outline: 3px solid #d97706 !important;
+                background: rgba(251, 191, 36, .28) !important;
+                transition: background .6s ease;
             }
             .mobile-tab-counter {
                 display: none;
@@ -9448,27 +9481,59 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
         // ======================================================================
         //  মোডাল
         // ======================================================================
+        // 🆕 [v1.2.2] মোডাল ওপেন থাকলে ব্যাকগ্রাউন্ড পেজ স্ক্রল লক
+        let _mfModalScrollLocked = false;
+        let _mfLockedScrollY = 0;
+        const _mfLockBodyScroll = () => {
+            if (_mfModalScrollLocked) return;
+            _mfLockedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+            _mfModalScrollLocked = true;
+            document.documentElement.classList.add('mf-scroll-lock');
+            document.body.classList.add('mf-scroll-lock');
+            document.body.style.position = 'fixed';
+            document.body.style.top = `-${_mfLockedScrollY}px`;
+            document.body.style.left = '0';
+            document.body.style.right = '0';
+            document.body.style.width = '100%';
+        };
+        const _mfUnlockBodyScroll = () => {
+            if (!_mfModalScrollLocked) return;
+            if (document.querySelector('.modal-backdrop:not(.mf-closing)')) return;
+            _mfModalScrollLocked = false;
+            document.documentElement.classList.remove('mf-scroll-lock');
+            document.body.classList.remove('mf-scroll-lock');
+            document.body.style.position = '';
+            document.body.style.top = '';
+            document.body.style.left = '';
+            document.body.style.right = '';
+            document.body.style.width = '';
+            window.scrollTo(0, _mfLockedScrollY);
+        };
+
         const openModal = (html, onMount) => {
-            closeModal();
+            closeModal(true);
             const back = document.createElement('div');
             back.className = 'modal-backdrop no-print';
             back.id = 'modal-backdrop';
             back.innerHTML = `<div class="modal">${html}</div>`;
             back.addEventListener('click', e => { if (e.target === back) closeModal(); });
             document.body.appendChild(back);
+            _mfLockBodyScroll();
             if (onMount) onMount(back);
         };
 
-        const closeModal = () => { const b = document.getElementById('modal-backdrop');
+        const closeModal = (keepLock) => { const _keep = keepLock === true; const b = document.getElementById('modal-backdrop');
             if (b) {
                 // 🆕 [ধাপ ১২-ক] অ্যানিমেশন চালু থাকলে ফেড+স্কেল-আউট। id সরিয়ে দেওয়া হয়, যাতে একই মুহূর্তে নতুন মডাল খুললে
                 // getElementById পুরনোটি না পায়; পুরনোটি .17s পরে মুছে যায় (pointer-events বন্ধ)।
                 if (window.mfAnim && window.mfAnim.isOn()) {
                     b.removeAttribute('id'); b.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
-                    b.classList.add('mf-closing'); setTimeout(() => b.remove(), 170);
-                } else b.remove();
+                    b.classList.add('mf-closing'); setTimeout(() => { b.remove(); if (!_keep) _mfUnlockBodyScroll(); }, 170);
+                } else { b.remove(); if (!_keep) _mfUnlockBodyScroll(); }
+            } else if (!_keep) {
+                _mfUnlockBodyScroll();
             }
-            if (typeof closeDmChat === 'function') closeDmChat(); // 🆕 DM মোডাল বন্ধ হলে লিসেনার পরিষ্কার করা
+            if (!_keep && typeof closeDmChat === 'function') closeDmChat(); // 🆕 DM মোডাল বন্ধ হলে লিসেনার পরিষ্কার করা
         };
 
         // ============================================================================
@@ -12393,24 +12458,30 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
             });
         };
 
+        let _chatGroupUnsub = null;
         const initChatListener = () => {
             if (typeof window._firestore === 'undefined') return;
             try {
+                if (_chatGroupUnsub) { try { _chatGroupUnsub(); } catch (e) {} _chatGroupUnsub = null; }
                 const { collection, query, orderBy, onSnapshot } = window._firestore;
                 const q = query(collection(window._firestoreDb, 'chat_messages'), orderBy('timestamp', 'asc'));
                 const unsub = onSnapshot(q, (snap) => {
                     const msgs = [];
-                    snap.forEach(d => msgs.push({ id: d.id, ...d.data() }));
-                    if (msgs.length > 0 && !window._chatSending) {
+                    snap.forEach(d => {
+                        const data = d.data() || {};
+                        msgs.push({ ...data, id: data.id || d.id, _docId: d.id });
+                    });
+                    if (!window._chatSending) {
                         state.chat = msgs;
                         localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(state));
                         if (currentTab === 'chat') { renderMain(); markChatRead(); }
                         renderTabs();
                         if (window.mfCdRefresh) window.mfCdRefresh(); // 🆕 [চ্যাট ডক]
                     }
-                }, () => {});
+                }, (err) => { console.warn('[Chat] Listener error:', err); });
+                _chatGroupUnsub = unsub;
                 _chatListeners.push(unsub);
-            } catch (e) {}
+            } catch (e) { console.warn('[Chat] init error:', e); }
         };
 
         // ======================================================================
@@ -12618,15 +12689,26 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
             });
         };
 
+        const resolveActiveMemberInfo = (email, fallbackName, fallbackPhoto) => {
+            const em = String(email || '').trim().toLowerCase();
+            const m = (state.members || []).find(x => String(x.email || '').trim().toLowerCase() === em);
+            const u = (typeof userList !== 'undefined' ? userList : []).find(x => String(x.email || '').trim().toLowerCase() === em);
+            return {
+                name: (m && m.name) || (u && u.displayName) || fallbackName || String(email || '').split('@')[0],
+                photoUrl: (m && m.imageUrl) || (u && u.photoUrl) || fallbackPhoto || ''
+            };
+        };
+
         const openActiveUsersPanel = () => {
             const activeList = getActiveUsersList();
             const myEmail = window.currentUser ? window.currentUser.email : null;
             const rows = activeList.length ? activeList.map(p => {
                 const isMe = p.email === myEmail;
-                const name = escapeHtml(p.displayName || p.email.split('@')[0]);
-                const photo = p.photoUrl ? `<img src="${escapeHtml(toDirectImageUrl(p.photoUrl))}">` : '👤';
+                const info = resolveActiveMemberInfo(p.email, p.displayName, p.photoUrl);
+                const name = escapeHtml(info.name);
+                const photo = info.photoUrl ? `<img src="${escapeHtml(toDirectImageUrl(info.photoUrl))}">` : '👤';
                 return `
-                <div class="active-user-row${isMe ? ' is-me' : ''}" ${!isMe ? `data-dm-email="${escapeHtml(p.email)}" data-dm-name="${name}" data-dm-photo="${escapeHtml(p.photoUrl || '')}"` : ''}>
+                <div class="active-user-row${isMe ? ' is-me' : ''}" ${!isMe ? `data-dm-email="${escapeHtml(p.email)}" data-dm-name="${name}" data-dm-photo="${escapeHtml(info.photoUrl || '')}"` : ''}>
                   <span class="active-user-avatar">${photo}<span class="active-dot"></span></span>
                   <span class="active-user-name">${name}${isMe ? ' <span class="small muted">(আপনি)</span>' : ''}</span>
                   ${!isMe ? '<span class="active-user-msg-icon" title="মেসেজ পাঠান">💬</span>' : ''}
@@ -15664,6 +15746,7 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
                       <span class="n-date">${dateStr}</span>
                       <div class="n-actions no-print">
                         <button class="btn btn-outline btn-sm" data-copy-notice="${n.id}" title="নোটিশ কপি করুন">📋</button>
+                        <button class="btn btn-outline btn-sm" data-share-notice="${n.id}" title="নোটিশ শেয়ার করুন">📤</button>
                         <button class="btn btn-outline btn-sm" data-jpg-notice="${n.id}" title="জেপিজি এক্সপোর্ট">🖼️</button>
                         <button class="btn btn-outline btn-sm" data-print-notice="${n.id}" title="প্রিন্ট / PDF">🖨️</button>
                       </div>
@@ -15693,6 +15776,21 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
                 });
             });
             // 🆕 [v16.5.103] নোটিশে কপি / জেপিজি / প্রিন্ট(PDF) বাটন ফিরেছে — বিশেষ ঘোষণার মতোই
+            document.querySelectorAll('[data-share-notice]').forEach(b => {
+                b.addEventListener('click', async e => {
+                    e.stopPropagation();
+                    const n = (state.notices || []).find(x => x.id === b.dataset.shareNotice);
+                    if (!n) return;
+                    const dateStr = n.date ? fmtDate(n.date) : (n.createdAt ? fmtDate(n.createdAt) : '');
+                    const text = [n.title || '', dateStr ? '📅 ' + dateStr : '', n.content || '', n.imageUrl ? '🖼️ ছবি: ' + toDirectImageUrl(n.imageUrl) : ''].filter(Boolean).join('\n\n');
+                    if (navigator.share) {
+                        try { await navigator.share({ title: n.title || 'নোটিশ', text }); return; }
+                        catch (err) { if (err && err.name === 'AbortError') return; }
+                    }
+                    try { await navigator.clipboard.writeText(text); toast('📋 শেয়ার সমর্থিত নয় — নোটিশ কপি করা হয়েছে'); }
+                    catch (err) { toast('❌ শেয়ার বা কপি করা যায়নি'); }
+                });
+            });
             document.querySelectorAll('[data-jpg-notice]').forEach(b => {
                 b.addEventListener('click', e => { e.stopPropagation(); exportNoticeAsImage(b.dataset.jpgNotice); });
             });
@@ -15772,6 +15870,7 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
                       <span class="n-date">${dateStr}</span>
                       <div class="n-actions no-print">
                         <button class="btn btn-outline btn-sm" data-copy-announcement="${n.id}" title="ঘোষণা কপি করুন">📋</button>
+                        <button class="btn btn-outline btn-sm" data-share-announcement="${n.id}" title="ঘোষণা শেয়ার করুন">📤</button>
                         <button class="btn btn-outline btn-sm" data-jpg-announcement="${n.id}" title="জেপিজি এক্সপোর্ট">🖼️</button>
                         <button class="btn btn-outline btn-sm" data-print-announcement="${n.id}" title="প্রিন্ট">🖨️</button>
                       </div>
@@ -15803,6 +15902,21 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
             document.querySelectorAll('.announcement-body [data-preview-image]').forEach(img => {
                 img.addEventListener('click', e => { e.stopPropagation();
                     openImagePreview(img.dataset.previewImage, { el: img }); });
+            });
+            document.querySelectorAll('[data-share-announcement]').forEach(b => {
+                b.addEventListener('click', async e => {
+                    e.stopPropagation();
+                    const n = (state.announcements || []).find(x => x.id === b.dataset.shareAnnouncement);
+                    if (!n) return;
+                    const dateStr = n.date ? fmtDate(n.date) : (n.createdAt ? fmtDate(n.createdAt) : '');
+                    const text = [n.title || '', dateStr ? '📅 ' + dateStr : '', n.content || '', n.imageUrl ? '🖼️ ছবি: ' + toDirectImageUrl(n.imageUrl) : ''].filter(Boolean).join('\n\n');
+                    if (navigator.share) {
+                        try { await navigator.share({ title: n.title || 'বিশেষ ঘোষণা', text }); return; }
+                        catch (err) { if (err && err.name === 'AbortError') return; }
+                    }
+                    try { await navigator.clipboard.writeText(text); toast('📋 শেয়ার সমর্থিত নয় — ঘোষণা কপি করা হয়েছে'); }
+                    catch (err) { toast('❌ শেয়ার বা কপি করা যায়নি'); }
+                });
             });
             document.querySelectorAll('[data-jpg-announcement]').forEach(b => {
                 b.addEventListener('click', e => { e.stopPropagation();
@@ -19139,21 +19253,56 @@ ${pmItem('sidebar-action-ai', '', 'এআই চ্যাট বট')}
         };
 
 
-        // নোটিফিকেশনের data payload (type: notices/chat/requests) থেকে কোন ট্যাবে যেতে হবে বের করা
+        // নোটিফিকেশনের data payload থেকে কোন ট্যাবে যেতে হবে বের করা (v1.2.2: সব ধরন ও রেকর্ড হাইলাইট)
         const notificationDataToTab = (data) => {
             if (!data || !data.type) return null;
-            if (data.type === 'notices') return 'notices';
-            if (data.type === 'chat') return 'chat';
-            if (data.type === 'requests') return 'users';
-            return null;
+            const map = {
+                notices: 'notices',
+                announcements: 'announcements',
+                chat: 'chat',
+                dm: 'chat',
+                requests: 'users',
+                inbox: 'users',
+                monthly: 'monthly',
+                yearly: 'yearly',
+                expenses: 'expenses',
+                members: 'members',
+                donations: 'donations'
+            };
+            return map[data.type] || null;
         };
 
-        // নোটিফিকেশনে ক্লিক করার পর (SW থেকে postMessage দিয়ে আসা, অ্যাপ আগে থেকে খোলা থাকলে)
-        // অথবা পেজ লোড হওয়ার সময় URL-এ ?openTarget=... থাকলে (অ্যাপ বন্ধ থেকে নতুন খোলা হলে)
-        // — দুই ক্ষেত্রেই সঠিক ট্যাবে নিয়ে যাওয়ার জন্য একই হ্যান্ডলার
+        const highlightRecordRow = (type, id) => {
+            if (!id) return;
+            const escId = String(id).replace(/"/g, '\\"');
+            const selectors = [];
+            if (type === 'members') selectors.push(`[data-member-row="${escId}"]`);
+            if (type === 'monthly') selectors.push(`[data-monthly-entry-id="${escId}"]`, `[data-monthly-row="${escId}"]`, `[data-member-id="${escId}"]`);
+            if (type === 'notices') selectors.push(`.notice-item[data-notice-id="${escId}"]`);
+            if (type === 'announcements') selectors.push(`.announcement-item[data-announcement-id="${escId}"]`);
+            selectors.push(`[data-id="${escId}"]`, `[data-row-id="${escId}"]`);
+            for (const sel of selectors) {
+                const el = document.querySelector(sel);
+                if (el) {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    el.classList.add('mf-notif-highlight');
+                    setTimeout(() => el.classList.remove('mf-notif-highlight'), 4000);
+                    break;
+                }
+            }
+        };
+
         const handleNotificationTarget = (data) => {
+            if (!data) return;
+            if (data.type === 'inbox' && typeof window.mfInboxOpen === 'function') {
+                window.mfInboxOpen();
+                return;
+            }
             const tab = notificationDataToTab(data);
+            if (data.type === 'notices' && data.id) { try { openNoticeId = data.id; } catch (e) {} }
+            if (data.type === 'announcements' && data.id) { try { openAnnouncementId = data.id; } catch (e) {} }
             if (tab && window.goToTab) window.goToTab(tab);
+            if (data.id) setTimeout(() => highlightRecordRow(data.type, data.id), 350);
         };
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.addEventListener('message', (event) => {
